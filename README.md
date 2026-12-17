@@ -1,6 +1,6 @@
-# Advocate Of SHALOM — Frontend
+# Advocate of SHALOM — Frontend
 
-Public marketing site for **Advocate Of SHALOM**, a Grand Junction, CO criminal-justice and reentry advocacy practice. Fetches content from Sanity at runtime; deployed via Netlify.
+Public marketing site for **Advocate of SHALOM**, a Grand Junction, CO criminal-justice and reentry advocacy practice. Fetches content from Sanity at runtime; deployed via Netlify.
 
 Originally generated from `pws-foundation-template` and customized from there.
 

@@ -4,9 +4,10 @@ import * as Sentry from '@sentry/vue';
 
 /**
  * Error and performance monitoring. Loaded from main.ts once the page has
- * finished loading and the browser is idle: Sentry, and its Session Replay
- * recorder in particular, is about half of the site's JavaScript, and
- * loading it up front held back the first paint on phones. Errors in the
+ * finished loading and the browser is idle: Sentry is a large share of the
+ * site's JavaScript, and loading it up front held back the first paint on
+ * phones. Session Replay (recording visits) is deliberately off: the
+ * privacy policy promises minimal data collection. Errors in the
  * first second or two of a visit, before this runs, aren't reported.
  */
 export function initSentry(app: App, router: Router, dsn: string) {
@@ -19,14 +20,9 @@ export function initSentry(app: App, router: Router, dsn: string) {
     environment: import.meta.env.VITE_SENTRY_ENV || import.meta.env.MODE,
     integrations: [
       Sentry.browserTracingIntegration({ router }),
-      Sentry.replayIntegration(),
     ],
-    // Sample rates — low-traffic site, so 100% traces is fine. Session Replay
-    // is throttled: 10% of normal sessions, 100% of sessions where an error
-    // occurred. Adjust downward if quota becomes a concern.
+    // Low-traffic site, so 100% of traces is fine.
     tracesSampleRate: 1.0,
-    replaysSessionSampleRate: 0.1,
-    replaysOnErrorSampleRate: 1.0,
     // Only add distributed-tracing headers to requests hitting our own origins
     // — never to third parties (Sanity, Google Maps, etc). Sanity+YouTube+etc.
     // would just ignore the sentry-trace header, but there's no reason to leak

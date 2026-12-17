@@ -1,5 +1,10 @@
 <script setup>
 import { RouterLink } from 'vue-router';
+import { useHead } from '@unhead/vue';
+
+// The server answers every address with 200 (single-page app), so tell
+// search engines not to index this page.
+useHead({ meta: [{ name: 'robots', content: 'noindex' }] });
 </script>
 
 <template>

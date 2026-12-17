@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { useSanity } from '@/composables/useSanity';
 
 const siteUrl = import.meta.env.VITE_SITE_URL || 'https://advocateofshalom.com';
-const siteName = 'Advocate Of SHALOM';
+const siteName = 'Advocate of SHALOM';
 const siteLocation = 'Grand Junction, CO';
 const siteDescription =
   'Holistic advocacy for individuals navigating the criminal justice system, reentry, and complex government agencies — based in Grand Junction, Colorado.';
@@ -14,22 +14,22 @@ const pageMeta: Record<string, { title: string; description: string }> = {
   '/': {
     title: 'Home',
     description:
-      'Advocate Of SHALOM helps individuals navigate the criminal justice system and complex agencies — with a team that shows up when it matters most. Based in Grand Junction, CO.',
+      'Advocate of SHALOM helps individuals navigate the criminal justice system and complex agencies — with a team that shows up when it matters most. Based in Grand Junction, CO.',
   },
   '/about': {
     title: 'About',
     description:
-      "Learn about Advocate Of SHALOM — who we are, the mission behind the work, and why we're committed to standing up for those who need it most.",
+      "Learn about Advocate of SHALOM — who we are, the mission behind the work, and why we're committed to standing up for those who need it most.",
   },
   '/contact': {
     title: 'Contact',
     description:
-      "Whether you're seeking support or exploring a partnership, we'd love to hear from you. Reach out to Advocate Of SHALOM today.",
+      "Whether you're seeking support or exploring a partnership, we'd love to hear from you. Reach out to Advocate of SHALOM today.",
   },
   '/privacy-policy': {
     title: 'Privacy Policy',
     description:
-      'How Advocate Of SHALOM collects, uses, and protects your information. Read our full privacy policy.',
+      'How Advocate of SHALOM collects, uses, and protects your information. Read our full privacy policy.',
   },
   '/terms-and-conditions': {
     title: 'Terms & Conditions',
@@ -39,17 +39,17 @@ const pageMeta: Record<string, { title: string; description: string }> = {
   '/accessibility': {
     title: 'Accessibility Statement',
     description:
-      'Advocate Of SHALOM is committed to digital accessibility. Read our full accessibility statement and how to report barriers.',
+      'Advocate of SHALOM is committed to digital accessibility. Read our full accessibility statement and how to report barriers.',
   },
   '/services': {
     title: 'Services',
     description:
-      'From criminal justice navigation to DHS advocacy, Advocate Of SHALOM provides coordinated support for individuals facing complex systems in Grand Junction and across Colorado.',
+      'From criminal justice navigation to DHS advocacy, Advocate of SHALOM provides coordinated support for individuals facing complex systems in Grand Junction and across Colorado.',
   },
   '/partners': {
     title: 'Partners',
     description:
-      'Attorneys, social workers, and community providers — learn how partnering with Advocate Of SHALOM strengthens the support network for shared clients.',
+      'Attorneys, social workers, and community providers — learn how partnering with Advocate of SHALOM strengthens the support network for shared clients.',
   },
   '/resources': {
     title: 'Resources',
@@ -71,7 +71,7 @@ export function useSeo() {
     description: siteDescription,
   });
 
-  // Titles read: "{Page} | Advocate Of SHALOM | Grand Junction, CO"
+  // Titles read: "{Page} | Advocate of SHALOM | Grand Junction, CO"
   // Falls back to just the site name + location when a page uses the site name
   // as its title (e.g. the home fallback).
   const fullTitle = computed(() => {

@@ -3,7 +3,7 @@ import type { SiteConfig } from '@/types/site';
 
 export const useSiteStore = defineStore('site', {
   state: (): SiteConfig => ({
-    name: 'Advocate Of SHALOM',
+    name: 'Advocate of SHALOM',
     logoLight: '',
     logoDark: '',
     tagline: '',
