@@ -6,20 +6,15 @@ import { sanityImage } from '@/composables/useSanityImage';
 import HeroSection from '@/components/sections/HeroSection.vue';
 import SmartLink from '@/components/ui/SmartLink.vue';
 
-// The About page schema was simplified — no more Full/Alludes twin fields
-// or storyVersion toggle. The coalesce() calls below let the site keep
-// rendering old-shape docs during the transition (before the migration
-// patch script has run); once every live doc has been migrated to the
-// clean field names, the fallbacks are no-ops and can be dropped.
 const aboutQuery = `*[_type == "aboutPage"][0]{
   heroImage,
   heroImageAlt,
-  "heroHeadline": coalesce(heroHeadline, heroHeadlineAlludes),
-  "heroSubheadline": coalesce(heroSubheadline, heroSubheadlineAlludes),
-  "originStory": coalesce(originStory, originStoryAlludes),
+  heroHeadline,
+  heroSubheadline,
+  originStory,
   teamBioImage,
   teamBioImageAlt,
-  "teamBio": coalesce(teamBio, teamBioAlludes),
+  teamBio,
   approachHeading, approachBody,
   whoWeServeHeading, whoWeServeBody,
   ctaHeading, ctaSubline, ctaButtonLabel, ctaButtonUrl

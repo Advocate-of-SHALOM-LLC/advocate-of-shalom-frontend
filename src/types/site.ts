@@ -40,8 +40,7 @@ export interface SiteConfig {
   footerNav: NavItem[];
   legalNav: NavItem[];
   socialLinks: { platform: string; url: string }[];
-  // Optional — populated when a header variant supports hierarchical nav
-  // (e.g. HeaderTransparentJC with accordion sections)
+  // Optional — for a header with hierarchical nav
   headerNav?: HeaderNavItem[];
   volunteerUrl?: string;
   donateUrl?: string;

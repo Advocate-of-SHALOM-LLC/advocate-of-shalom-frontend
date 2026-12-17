@@ -1,7 +1,8 @@
-import type { Context } from '@netlify/functions';
+import type { Config, Context } from '@netlify/functions';
 import { Resend } from 'resend';
 import { initSentry, captureError } from '../lib/sentry';
 import { storeConfigured, storeSubmission } from '../lib/submissions';
+import { fromThisSite, spamReason } from '../lib/formGuard';
 
 initSentry();
 
@@ -9,6 +10,9 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL || 'elyse@advocateofshalom.com';
 const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || 'onboarding@resend.dev';
+
+/** The longest text accepted per field; far beyond any real message. */
+const MAX_LENGTH = { name: 200, email: 254, phone: 50, message: 10_000, referralSource: 500 };
 
 export default async (req: Request, _context: Context) => {
   // Only allow POST
@@ -19,8 +23,32 @@ export default async (req: Request, _context: Context) => {
     });
   }
 
+  if (!fromThisSite(req)) {
+    return new Response(JSON.stringify({ error: 'Forbidden' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   try {
-    const { name, email, phone, message, referralSource } = await req.json();
+    const body = ((await req.json()) ?? {}) as Record<string, unknown>;
+
+    // The honeypot: a field visitors never see. Report success so a bot gets
+    // no signal about why it was dropped.
+    if (body.website) {
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const text = (key: keyof typeof MAX_LENGTH) =>
+      typeof body[key] === 'string' ? (body[key] as string).trim().slice(0, MAX_LENGTH[key]) : '';
+    const name = text('name').replace(/[\r\n]+/g, ' ');
+    const email = text('email');
+    const phone = text('phone');
+    const message = text('message');
+    const referralSource = text('referralSource');
 
     // Validate required fields
     if (!name || !email || !message) {
@@ -49,6 +77,7 @@ export default async (req: Request, _context: Context) => {
     // A message goes two places: the dashboard's Form Submissions inbox and an
     // email. They run side by side, and either one alone still delivers it, so
     // one failing must not fail the visitor's send.
+    const spam = spamReason([name, message, referralSource]);
     const store = () =>
       storeSubmission({
         formSlug: 'contact',
@@ -61,11 +90,16 @@ export default async (req: Request, _context: Context) => {
           { label: 'Message', name: 'message', value: message },
           ...(referralSource ? [{ label: 'How they heard about us', name: 'referralSource', value: referralSource }] : []),
         ],
+        // Likely spam is kept, out of the way, rather than thrown away.
+        ...(spam ? { status: 'archived' as const, notes: `Filed automatically as likely spam (${spam}).` } : {}),
       });
 
+    const storing = storeConfigured() ? store() : Promise.reject(new Error('not configured'));
     const [stored, emailed] = await Promise.allSettled([
-      storeConfigured() ? store() : Promise.reject(new Error('not configured')),
-      sendEmail(),
+      storing,
+      // Likely spam is emailed only when it couldn't be filed, so a real
+      // message caught by mistake still reaches someone.
+      spam ? storing.catch(sendEmail) : sendEmail(),
     ]);
     if (storeConfigured() && stored.status === 'rejected') {
       console.error('Storing the submission failed:', stored.reason);
@@ -149,3 +183,13 @@ function escapeHtml(str: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+/**
+ * Limited per visitor: enough for anyone filling in a form, far too few for a
+ * script. Setting a path also retires the default
+ * /.netlify/functions/send-message address, which would bypass the limit.
+ */
+export const config: Config = {
+  path: '/api/send-message',
+  rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

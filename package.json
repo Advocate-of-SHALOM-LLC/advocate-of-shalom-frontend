@@ -12,14 +12,14 @@
   "dependencies": {
     "@portabletext/vue": "^1.0.14",
     "@sanity/image-url": "^2.2.0",
-    "@sentry/node": "^10.78.0",
-    "@sentry/vue": "^10.78.0",
-    "@unhead/vue": "^2.1.17",
+    "@sentry/node": "^10.78.2",
+    "@sentry/vue": "^10.78.2",
+    "@unhead/vue": "^2.1.19",
     "@vueuse/core": "^12.8.2",
     "lucide-vue-next": "^0.474.0",
     "pinia": "^2.3.1",
-    "resend": "^6.38.1",
-    "vue": "^3.5.45",
+    "resend": "^6.47.0",
+    "vue": "^3.5.47",
     "vue-router": "^4.6.5"
   },
   "devDependencies": {

@@ -1,22 +1,27 @@
 import type { Handler } from '@netlify/functions';
 import { initSentry, captureError } from '../lib/sentry';
+import { verifyDeployRequest } from '../lib/deployRequest';
 
 initSentry();
 
 // Triggers a Netlify build by POSTing to the configured build hook. Called
-// from the Sanity Studio "Deploy Site" tool. The shared secret in the
-// `x-deploy-secret` header protects the endpoint from anonymous abuse.
+// from the Sanity Studio "Deploy Site" tool.
 //
-// Accepts an optional JSON body { "target": "staging" | "production" }.
-// Defaults to "production" if absent for backward compatibility.
+// Who may call it is decided by Sanity (see lib/deployRequest.ts): the Studio
+// saves a one-time request as the signed-in editor, and this function looks it
+// up. There is no shared secret; the old one was compiled into the Studio's
+// public JavaScript, where anyone could read it.
 //
-// Studio is hosted on *.sanity.studio (a different origin), so this function
-// needs to permit cross-origin requests.
+// JSON body: { target: "staging" | "production", requestId, nonce }.
+//
+// The Studio is on other origins (studio.advocateofshalom.com and
+// *.sanity.studio), so cross-origin requests are allowed; the request check is
+// what protects the endpoint.
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, x-deploy-secret',
+  'Access-Control-Allow-Headers': 'Content-Type',
 };
 
 const JSON_HEADERS = { ...CORS_HEADERS, 'Content-Type': 'application/json' };
@@ -32,20 +37,31 @@ export const handler: Handler = async (event) => {
     return { statusCode: 405, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
 
-  const secret = event.headers['x-deploy-secret'] ?? event.headers['X-Deploy-Secret'];
-  if (!secret || secret !== process.env.DEPLOY_HOOK_SECRET) {
-    return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Unauthorized' }) };
+  let body: { target?: unknown; requestId?: unknown; nonce?: unknown };
+  try {
+    body = JSON.parse(event.body || '{}') ?? {};
+  } catch {
+    return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
-  // Parse target from body; default to production for backward compat.
-  let target: Target = 'production';
-  if (event.body) {
-    try {
-      const parsed = JSON.parse(event.body);
-      if (parsed?.target === 'staging') target = 'staging';
-    } catch {
-      // Malformed body — treat as no body. Default applies.
-    }
+  if (body.target !== 'staging' && body.target !== 'production') {
+    return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Unknown deploy target' }) };
+  }
+  const target: Target = body.target;
+
+  let allowed: boolean;
+  try {
+    allowed = await verifyDeployRequest(body.requestId, body.nonce, target);
+  } catch (err) {
+    await captureError(err, { function: 'trigger-deploy', stage: 'verify', target });
+    return {
+      statusCode: 502,
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ error: 'Your Studio sign-in could not be checked. Please try again.' }),
+    };
+  }
+  if (!allowed) {
+    return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
 
   const hookUrl =

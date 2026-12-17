@@ -29,6 +29,9 @@ export async function storeSubmission(input: {
   formTitle: string;
   pagePath: string;
   fields: StoredField[];
+  /** Defaults to 'new'; likely spam is filed as 'archived' with a note. */
+  status?: 'new' | 'archived';
+  notes?: string;
 }): Promise<void> {
   const url = process.env.FORMS_INTAKE_URL;
   const secret = process.env.FORMS_INTAKE_SECRET;

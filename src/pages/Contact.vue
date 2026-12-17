@@ -38,6 +38,8 @@ const form = reactive({
   phone: '',
   message: '',
   referralSource: '',
+  // Honeypot: hidden from visitors, filled in only by bots.
+  website: '',
 });
 const submitting = ref(false);
 const status = ref(/** @type {'idle'|'success'|'error'} */ ('idle'));
@@ -67,7 +69,7 @@ async function onSubmit() {
   errorMessage.value = '';
 
   try {
-    const res = await fetch('/.netlify/functions/send-message', {
+    const res = await fetch('/api/send-message', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -76,6 +78,7 @@ async function onSubmit() {
         phone: form.phone.trim() || undefined,
         message: form.message.trim(),
         referralSource: form.referralSource.trim() || undefined,
+        website: form.website || undefined,
       }),
     });
 
@@ -192,6 +195,10 @@ const safeEmbedUrl = computed(() => {
                 class="contact-form__input"
               />
             </label>
+
+            <div class="contact-form__trap" aria-hidden="true">
+              <label>Website <input v-model="form.website" type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+            </div>
 
             <div class="contact-form__actions">
               <button
@@ -388,6 +395,14 @@ const safeEmbedUrl = computed(() => {
 .contact-form__textarea {
   resize: vertical;
   min-height: 8rem;
+}
+
+.contact-form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .contact-form__actions {

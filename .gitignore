@@ -8,3 +8,8 @@ dist/
 
 # pnpm only
 package-lock.json
+
+# Written by scripts/build-sitemap.mjs on every build
+public/sitemap.xml
+
+.DS_Store

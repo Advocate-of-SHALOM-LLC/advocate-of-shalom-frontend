@@ -17,7 +17,7 @@ async function sendContact() {
   contactError.value = '';
   submitting.value = true;
   try {
-    const res = await fetch('/.netlify/functions/send-message', {
+    const res = await fetch('/api/send-message', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, message }),
